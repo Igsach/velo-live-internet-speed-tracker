@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://velo-live-speed.vercel.app/sitemap.xml
