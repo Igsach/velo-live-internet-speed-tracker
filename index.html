@@ -1,53 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="day">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-
-  <!-- Primary SEO Meta Tags -->
   <title>VELO — Live Internet Speed & GPS Movement Tracker</title>
-  <meta name="title" content="VELO — Live Internet Speed & GPS Movement Tracker" />
-  <meta name="description" content="Free zero-click real-time internet speed test and live GPS movement tracker. Automatically measure download speed (Mbps), ping (ms), and network stability as you move." />
-  <meta name="keywords" content="live internet speed test, real time speed checker, mobile network tracker, GPS speed map, auto speed test, ping checker, 5G speed test India" />
-  <meta name="author" content="VELO" />
+  <meta name="description" content="Free open-source zero-click real-time internet speed test and live GPS movement tracker by Crea Space." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://velo-live-speed.vercel.app/" />
-
-  <!-- Google Search Console Verification (Search Console madhun milalela code ithe paste kar) -->
   <meta name="google-site-verification" content="PASTE_YOUR_GOOGLE_SEARCH_CONSOLE_CODE_HERE" />
-
-  <!-- Open Graph / WhatsApp / Facebook Preview -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://velo-live-speed.vercel.app/" />
-  <meta property="og:title" content="VELO — Live Internet Speed & GPS Tracker" />
-  <meta property="og:description" content="Open and test automatically. Real-time Mbps, Ping, and live movement road view on mobile." />
-
-  <!-- Twitter Card -->
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="https://velo-live-speed.vercel.app/" />
-  <meta property="twitter:title" content="VELO — Live Internet Speed & GPS Tracker" />
-  <meta property="twitter:description" content="Zero-click real-time internet speed checker with top-down GPS road view." />
-
-  <!-- Mobile Theme Color (Soft Violet) -->
   <meta name="theme-color" content="#7C3AED" />
-
-  <!-- Structured Data (JSON-LD) for Google Rich Results -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "VELO Live Speed Tracker",
-    "url": "https://velo-live-speed.vercel.app/",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "All",
-    "description": "Real-time zero-click internet speed checker and GPS movement tracker measuring live Mbps and ping latency.",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "INR"
-    }
-  }
-  </script>
 
   <style>
     :root {
@@ -58,6 +19,30 @@
       --text-main: #1E1B4B;
       --text-muted: #6B7280;
       --border: #E5E7EB;
+      --road-bg: #FFFFFF;
+      --road-edge: #C4B5FD;
+      --map-bg: linear-gradient(180deg, #EDE9FE 0%, #DDD6FE 100%);
+      --nav-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    [data-theme="night"] {
+      --bg: #0B1020;
+      --card: #131A2E;
+      --primary: #A78BFA;
+      --primary-light: rgba(167, 139, 250, 0.16);
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --border: rgba(255, 255, 255, 0.1);
+      --road-bg: #1E293B;
+      --road-edge: #6D28D9;
+      --map-bg: linear-gradient(180deg, #070B19 0%, #111827 100%);
+      --nav-bg: rgba(19, 26, 46, 0.9);
+    }
+
+    [data-gender="girl"] {
+      --primary: #EC4899;
+      --primary-light: rgba(236, 72, 153, 0.14);
+      --road-edge: #F9A8D4;
     }
 
     * {
@@ -74,78 +59,132 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px;
-      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      padding: 12px 14px;
+      padding-bottom: max(90px, env(safe-area-inset-bottom));
+      transition: background 0.35s ease, color 0.35s ease;
     }
 
     .app-container {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    header {
+    /* Top Menu Bar */
+    .navbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 2px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
     }
 
     .brand {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
       color: var(--primary);
+      text-decoration: none;
     }
 
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--primary-light);
-      color: var(--primary);
-      padding: 6px 12px;
-      border-radius: 999px;
+    .nav-links {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-links a {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .nav-links a:hover { color: var(--primary); }
+
+    /* Controls Bar (Day/Night & Boy/Girl) */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-pill {
+      display: flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 4px;
+      border-radius: 10px;
       font-size: 0.78rem;
       font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
+    .toggle-btn.active {
       background: var(--primary);
-      border-radius: 50%;
-      animation: pulse 1.4s infinite;
+      color: #FFFFFF;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.25); }
-    }
-
-    /* Top-Down Vertical Navigation Road */
+    /* Top-Down Road & Avatar */
     .map-card {
       position: relative;
-      height: 280px;
-      background: linear-gradient(180deg, #EDE9FE 0%, #DDD6FE 100%);
+      height: 270px;
+      background: var(--map-bg);
       border-radius: 24px;
       overflow: hidden;
-      border: 1px solid #DDD6FE;
-      box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.12);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
       display: flex;
       justify-content: center;
     }
 
+    /* Twinkling Stars (visible in Night Mode) */
+    .stars {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 12% 18%, #ffffff, transparent),
+        radial-gradient(1.5px 1.5px at 26% 62%, #e0e7ff, transparent),
+        radial-gradient(2px 2px at 78% 22%, #fef08a, transparent),
+        radial-gradient(1.5px 1.5px at 88% 48%, #ffffff, transparent),
+        radial-gradient(2px 2px at 18% 82%, #c4b5fd, transparent),
+        radial-gradient(1.5px 1.5px at 82% 80%, #ffffff, transparent);
+      animation: twinkle 2.4s infinite alternate ease-in-out;
+    }
+
+    [data-theme="night"] .stars { opacity: 0.9; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
     .road {
       position: relative;
-      width: 112px;
+      width: 140px;
       height: 100%;
-      background: #FFFFFF;
-      border-left: 4px solid #C4B5FD;
-      border-right: 4px solid #C4B5FD;
+      background: var(--road-bg);
+      border-left: 4px solid var(--road-edge);
+      border-right: 4px solid var(--road-edge);
       overflow: hidden;
+      z-index: 1;
     }
 
     .lane-dashes {
@@ -162,7 +201,7 @@
         transparent 26px,
         transparent 52px
       );
-      opacity: 0.35;
+      opacity: 0.45;
       animation: roadScroll 1.2s linear infinite;
     }
 
@@ -171,190 +210,354 @@
       to { transform: translate(-50%, 0px); }
     }
 
-    .cyclist {
+    /* Animated Moving Avatar (Boy/Girl) */
+    .avatar-wrap {
       position: absolute;
-      bottom: 48px;
+      bottom: 42px;
       left: 50%;
       transform: translateX(-50%);
-      width: 52px;
-      height: 52px;
-      background: var(--primary);
+      z-index: 3;
+      animation: swayWalk 2.6s ease-in-out infinite;
+    }
+
+    @keyframes swayWalk {
+      0%, 100% { transform: translateX(-50%) translateX(-18px) translateY(0px); }
+      25% { transform: translateX(-50%) translateX(0px) translateY(-4px); }
+      50% { transform: translateX(-50%) translateX(18px) translateY(0px); }
+      75% { transform: translateX(-50%) translateX(0px) translateY(-4px); }
+    }
+
+    .avatar-badge {
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.38);
-      border: 3px solid #FFFFFF;
-      z-index: 2;
-      transition: transform 0.2s ease;
+      font-size: 1.9rem;
     }
 
     .gps-pill {
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(6px);
-      padding: 6px 10px;
-      border-radius: 12px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-main);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      z-index: 4;
+      background: var(--nav-bg);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
     }
 
-    /* Main Speed Card */
+    /* Speed Card */
     .speed-card {
       background: var(--card);
-      border-radius: 24px;
-      padding: 20px;
+      border-radius: 22px;
+      padding: 18px;
       text-align: center;
       border: 1px solid var(--border);
-      box-shadow: 0 8px 20px -6px rgba(30, 27, 75, 0.06);
     }
 
     .speed-value {
-      font-size: 3.4rem;
+      font-size: 3.3rem;
       font-weight: 800;
       line-height: 1;
-      color: var(--text-main);
       letter-spacing: -0.03em;
     }
 
     .speed-unit {
-      font-size: 1rem;
-      font-weight: 600;
+      font-size: 0.95rem;
+      font-weight: 700;
       color: var(--primary);
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     .status-text {
-      margin-top: 8px;
-      font-size: 0.82rem;
+      margin-top: 6px;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
-    /* Metrics Grid */
+    /* Network Details Grid */
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding-left: 4px;
+    }
+
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 8px;
     }
 
     .metric-box {
       background: var(--card);
-      border-radius: 18px;
-      padding: 14px 10px;
+      border-radius: 16px;
+      padding: 12px 8px;
       text-align: center;
       border: 1px solid var(--border);
     }
 
     .metric-label {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--text-muted);
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
     .metric-val {
-      margin-top: 6px;
-      font-size: 1.05rem;
+      margin-top: 4px;
+      font-size: 0.96rem;
       font-weight: 800;
-      color: var(--text-main);
     }
 
+    /* Footer */
     footer {
       text-align: center;
-      font-size: 0.75rem;
+      padding: 14px 8px 6px;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      margin-top: 4px;
     }
+
+    footer .brand-credit {
+      margin-top: 4px;
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 0.88rem;
+    }
+
+    /* Cookie Banner */
+    .cookie-banner {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      border-radius: 18px;
+      padding: 14px;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cookie-banner.show { display: flex; }
+
+    .cookie-banner p {
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .cookie-banner a { color: var(--primary); font-weight: 700; }
+
+    .cookie-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn-cookie {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-accept { background: var(--primary); color: #fff; }
+    .btn-decline { background: var(--primary-light); color: var(--text-main); }
   </style>
 </head>
 <body>
   <main class="app-container">
-    <header>
-      <div class="brand">VELO // Live</div>
-      <div class="live-badge"><span class="dot"></span> AUTO TRACKING</div>
-    </header>
+    <!-- Top Menu Bar -->
+    <nav class="navbar" aria-label="Main navigation">
+      <a href="index.html" class="brand">VELO // Live</a>
+      <div class="nav-links">
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+    </nav>
 
-    <section class="map-card" aria-label="Live top-down movement road view">
+    <!-- Day/Night & Boy/Girl Theme Toggles -->
+    <div class="controls-row">
+      <div class="toggle-pill" role="group" aria-label="Day or Night theme">
+        <button class="toggle-btn" id="btnDay" onclick="setTheme('day')">☀️ Day</button>
+        <button class="toggle-btn" id="btnNight" onclick="setTheme('night')">🌙 Night</button>
+      </div>
+      <div class="toggle-pill" role="group" aria-label="Avatar theme">
+        <button class="toggle-btn" id="btnBoy" onclick="setGender('boy')">👦 Boy</button>
+        <button class="toggle-btn" id="btnGirl" onclick="setGender('girl')">👧 Girl</button>
+      </div>
+    </div>
+
+    <!-- Live Top-Down Road View -->
+    <section class="map-card" aria-label="Live movement road">
+      <div class="stars"></div>
       <div class="gps-pill" id="gpsStatus">Waiting for GPS...</div>
       <div class="road">
         <div class="lane-dashes" id="laneDashes"></div>
       </div>
-      <div class="cyclist" id="cyclist" title="Moving forward">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 19V5"></path>
-          <path d="M5 12l7-7 7 7"></path>
-        </svg>
+      <div class="avatar-wrap" id="avatarWrap">
+        <div class="avatar-badge" id="avatarEmoji" title="Moving forward">🏃‍♂️</div>
       </div>
     </section>
 
+    <!-- Main Speed Display -->
     <section class="speed-card">
       <div class="speed-value" id="speedValue">--</div>
       <div class="speed-unit">Mbps Download</div>
-      <div class="status-text" id="statusText">Measuring live connection automatically...</div>
+      <div class="status-text" id="statusText">Starting live auto-check...</div>
     </section>
 
+    <!-- User Network Info -->
+    <div class="section-title">Your Network Info</div>
     <section class="metrics-grid">
       <div class="metric-box">
         <div class="metric-label">Ping</div>
         <div class="metric-val" id="pingValue">-- ms</div>
       </div>
       <div class="metric-box">
-        <div class="metric-label">Network</div>
+        <div class="metric-label">Type</div>
         <div class="metric-val" id="netType">--</div>
       </div>
       <div class="metric-box">
         <div class="metric-label">Moves</div>
         <div class="metric-val" id="moveCount">0</div>
       </div>
+      <div class="metric-box">
+        <div class="metric-label">Est. Link</div>
+        <div class="metric-val" id="downlinkVal">--</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">RTT</div>
+        <div class="metric-val" id="rttVal">-- ms</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Data Saver</div>
+        <div class="metric-val" id="saveDataVal">--</div>
+      </div>
     </section>
 
     <footer>
-      Moves automatically as your location changes. Zero clicks required.
+      <div>Open-source live speed & movement tracker.</div>
+      <div class="brand-credit">With love from Crea Space ❤️</div>
     </footer>
   </main>
 
+  <!-- 30-Day Cookie Consent Banner -->
+  <div class="cookie-banner" id="cookieBanner">
+    <p>
+      We use cookies for <strong>30 days</strong> only to remember your <strong>Day/Night</strong> and <strong>Boy/Girl</strong> theme preferences. Read our <a href="privacy.html">Privacy Policy</a>.
+    </p>
+    <div class="cookie-actions">
+      <button class="btn-cookie btn-decline" onclick="handleCookie(false)">Decline</button>
+      <button class="btn-cookie btn-accept" onclick="handleCookie(true)">Accept (30 Days)</button>
+    </div>
+  </div>
+
   <script>
+    // --- Cookie Helpers (30 Days) ---
+    function setCookie(name, value, days = 30) {
+      const d = new Date();
+      d.setTime(d.getTime() + days * 24 * 60 * 60 * 1000);
+      document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+    }
+
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return match ? decodeURIComponent(match[2]) : null;
+    }
+
+    let cookiesAccepted = getCookie('velo_cookie_consent') === 'true';
+
+    function handleCookie(accept) {
+      cookiesAccepted = accept;
+      setCookie('velo_cookie_consent', accept ? 'true' : 'false', 30);
+      document.getElementById('cookieBanner').classList.remove('show');
+      if (accept) {
+        setCookie('velo_theme', document.documentElement.getAttribute('data-theme'), 30);
+        setCookie('velo_gender', document.documentElement.getAttribute('data-gender'), 30);
+      }
+    }
+
+    // --- Theme & Avatar Controls ---
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnDay').classList.toggle('active', theme === 'day');
+      document.getElementById('btnNight').classList.toggle('active', theme === 'night');
+      if (cookiesAccepted) setCookie('velo_theme', theme, 30);
+    }
+
+    function setGender(gender) {
+      document.documentElement.setAttribute('data-gender', gender);
+      document.getElementById('btnBoy').classList.toggle('active', gender === 'boy');
+      document.getElementById('btnGirl').classList.toggle('active', gender === 'girl');
+      document.getElementById('avatarEmoji').textContent = gender === 'girl' ? '🏃‍♀️' : '🏃‍♂️';
+      if (cookiesAccepted) setCookie('velo_gender', gender, 30);
+    }
+
+    function initPreferences() {
+      const consent = getCookie('velo_cookie_consent');
+      if (consent === null) {
+        document.getElementById('cookieBanner').classList.add('show');
+      }
+      setTheme(getCookie('velo_theme') || 'day');
+      setGender(getCookie('velo_gender') || 'boy');
+    }
+
+    // --- Real-Time Speed & Network Tracking ---
     const speedEl = document.getElementById('speedValue');
     const pingEl = document.getElementById('pingValue');
     const netTypeEl = document.getElementById('netType');
     const moveCountEl = document.getElementById('moveCount');
+    const downlinkEl = document.getElementById('downlinkVal');
+    const rttEl = document.getElementById('rttVal');
+    const saveDataEl = document.getElementById('saveDataVal');
     const gpsStatusEl = document.getElementById('gpsStatus');
     const statusTextEl = document.getElementById('statusText');
     const laneDashesEl = document.getElementById('laneDashes');
 
-    let lastLat = null;
-    let lastLng = null;
-    let moves = 0;
-    let testing = false;
-    let lastSpeedTestTime = 0;
-
-    // Smart Data-Saver & Fast Settings
-    const CHUNK_BYTES = 250000;      // 250 KB (low data, good accuracy)
-    const MAX_TEST_MS = 2500;        // Max 2.5 sec timeout for quick result
-    const SPEED_COOLDOWN_MS = 8000;  // 8 sec gap while moving fast (saves data)
+    let lastLat = null, lastLng = null, moves = 0, testing = false, lastSpeedTestTime = 0;
+    const CHUNK_BYTES = 250000;      // 250 KB low-data sample
+    const MAX_TEST_MS = 2500;        // Max 2.5s timeout
+    const SPEED_COOLDOWN_MS = 8000;  // 8s cooldown while moving
 
     function updateNetworkInfo() {
       const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      if (conn && conn.effectiveType) {
-        netTypeEl.textContent = conn.effectiveType.toUpperCase();
+      if (conn) {
+        netTypeEl.textContent = (conn.effectiveType || 'ONLINE').toUpperCase();
+        downlinkEl.textContent = conn.downlink ? `${conn.downlink} Mbps` : '--';
+        rttEl.textContent = conn.rtt ? `${conn.rtt} ms` : '-- ms';
+        saveDataEl.textContent = conn.saveData ? 'ON' : 'OFF';
       } else {
         netTypeEl.textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
+        downlinkEl.textContent = 'N/A';
+        rttEl.textContent = 'N/A';
+        saveDataEl.textContent = 'N/A';
       }
     }
 
     async function measurePing() {
       try {
         const start = performance.now();
-        await fetch('https://speed.cloudflare.com/__down?bytes=1&t=' + Date.now(), {
-          cache: 'no-store'
-        });
-        const ms = Math.round(performance.now() - start);
-        pingEl.textContent = `${ms} ms`;
+        await fetch('https://speed.cloudflare.com/__down?bytes=1&t=' + Date.now(), { cache: 'no-store' });
+        pingEl.textContent = `${Math.round(performance.now() - start)} ms`;
       } catch {
         pingEl.textContent = '-- ms';
       }
@@ -362,25 +565,20 @@
 
     async function runSpeedCheck(force = false) {
       const now = Date.now();
-      if (testing) return;
-      if (!force && (now - lastSpeedTestTime < SPEED_COOLDOWN_MS)) return;
-
+      if (testing || (!force && now - lastSpeedTestTime < SPEED_COOLDOWN_MS)) return;
       testing = true;
       lastSpeedTestTime = now;
       statusTextEl.textContent = 'Checking live speed...';
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), MAX_TEST_MS);
-
-      let bytesLoaded = 0;
-      let firstByteTime = null;
+      let bytesLoaded = 0, firstByteTime = null;
 
       try {
-        const res = await fetch(
-          `https://speed.cloudflare.com/__down?bytes=${CHUNK_BYTES}&t=${now}`,
-          { cache: 'no-store', signal: controller.signal }
-        );
-
+        const res = await fetch(`https://speed.cloudflare.com/__down?bytes=${CHUNK_BYTES}&t=${now}`, {
+          cache: 'no-store',
+          signal: controller.signal
+        });
         const reader = res.body.getReader();
         while (true) {
           const { done, value } = await reader.read();
@@ -388,31 +586,25 @@
           if (firstByteTime === null) firstByteTime = performance.now();
           bytesLoaded += value.length;
         }
-      } catch (err) {
-        // Timeout jhala tari jevdha data download jhala tyavarun result kadh
-      } finally {
+      } catch {} finally {
         clearTimeout(timeoutId);
       }
 
       if (bytesLoaded > 0 && firstByteTime !== null) {
-        const end = performance.now();
-        // TTFB (ping lag) kadhun pure download time vapra = jast accurate Mbps
-        const durationSec = Math.max(0.05, (end - firstByteTime) / 1000);
+        const durationSec = Math.max(0.05, (performance.now() - firstByteTime) / 1000);
         const mbps = ((bytesLoaded * 8) / durationSec) / 1000000;
-
         speedEl.textContent = mbps.toFixed(1);
         statusTextEl.textContent = `Updated ${new Date().toLocaleTimeString()} • ${(bytesLoaded / 1024).toFixed(0)} KB used`;
-
         const animSpeed = Math.max(0.35, Math.min(2.2, 20 / Math.max(mbps, 2)));
         laneDashesEl.style.animationDuration = `${animSpeed.toFixed(2)}s`;
       } else {
         statusTextEl.textContent = 'Slow/No signal. Retrying...';
       }
-
       testing = false;
     }
 
-    function startTracking() {
+    window.addEventListener('load', () => {
+      initPreferences();
       updateNetworkInfo();
       measurePing();
       runSpeedCheck(true);
@@ -422,7 +614,6 @@
           (pos) => {
             const { latitude, longitude } = pos.coords;
             gpsStatusEl.textContent = `GPS: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-
             if (lastLat === null || Math.abs(latitude - lastLat) + Math.abs(longitude - lastLng) > 0.0001) {
               if (lastLat !== null) {
                 moves += 1;
@@ -434,23 +625,18 @@
               runSpeedCheck(false);
             }
           },
-          () => {
-            gpsStatusEl.textContent = 'Allow Location for live move updates';
-          },
+          () => { gpsStatusEl.textContent = 'Allow Location for live moves'; },
           { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
         );
       } else {
         gpsStatusEl.textContent = 'GPS not supported';
       }
 
-      // Ping dar 3 second la update (almost zero data)
       setInterval(() => {
         updateNetworkInfo();
         measurePing();
       }, 3000);
-    }
-
-    window.addEventListener('load', startTracking);
+    });
   </script>
 </body>
 </html>
