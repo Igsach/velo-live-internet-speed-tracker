@@ -58,9 +58,6 @@
       --text-main: #1E1B4B;
       --text-muted: #6B7280;
       --border: #E5E7EB;
-      --fast: #10B981;
-      --mid: #F59E0B;
-      --slow: #EF4444;
     }
 
     * {
@@ -334,6 +331,12 @@
     let lastLng = null;
     let moves = 0;
     let testing = false;
+    let lastSpeedTestTime = 0;
+
+    // Smart Data-Saver & Fast Settings
+    const CHUNK_BYTES = 250000;      // 250 KB (low data, good accuracy)
+    const MAX_TEST_MS = 2500;        // Max 2.5 sec timeout for quick result
+    const SPEED_COOLDOWN_MS = 8000;  // 8 sec gap while moving fast (saves data)
 
     function updateNetworkInfo() {
       const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -347,7 +350,9 @@
     async function measurePing() {
       try {
         const start = performance.now();
-        await fetch('https://speed.cloudflare.com/__down?bytes=1&t=' + Date.now(), { cache: 'no-store' });
+        await fetch('https://speed.cloudflare.com/__down?bytes=1&t=' + Date.now(), {
+          cache: 'no-store'
+        });
         const ms = Math.round(performance.now() - start);
         pingEl.textContent = `${ms} ms`;
       } catch {
@@ -355,36 +360,62 @@
       }
     }
 
-    async function runSpeedCheck() {
+    async function runSpeedCheck(force = false) {
+      const now = Date.now();
       if (testing) return;
+      if (!force && (now - lastSpeedTestTime < SPEED_COOLDOWN_MS)) return;
+
       testing = true;
-      statusTextEl.textContent = 'Updating live speed...';
+      lastSpeedTestTime = now;
+      statusTextEl.textContent = 'Checking live speed...';
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), MAX_TEST_MS);
+
+      let bytesLoaded = 0;
+      let firstByteTime = null;
+
       try {
-        // 500KB lightweight real sample to protect mobile data
-        const bytes = 500000;
-        const start = performance.now();
-        const res = await fetch(`https://speed.cloudflare.com/__down?bytes=${bytes}&t=${Date.now()}`, { cache: 'no-store' });
-        const blob = await res.blob();
-        const durationSec = (performance.now() - start) / 1000;
-        const mbps = ((blob.size * 8) / durationSec) / 1000000;
+        const res = await fetch(
+          `https://speed.cloudflare.com/__down?bytes=${CHUNK_BYTES}&t=${now}`,
+          { cache: 'no-store', signal: controller.signal }
+        );
+
+        const reader = res.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (firstByteTime === null) firstByteTime = performance.now();
+          bytesLoaded += value.length;
+        }
+      } catch (err) {
+        // Timeout jhala tari jevdha data download jhala tyavarun result kadh
+      } finally {
+        clearTimeout(timeoutId);
+      }
+
+      if (bytesLoaded > 0 && firstByteTime !== null) {
+        const end = performance.now();
+        // TTFB (ping lag) kadhun pure download time vapra = jast accurate Mbps
+        const durationSec = Math.max(0.05, (end - firstByteTime) / 1000);
+        const mbps = ((bytesLoaded * 8) / durationSec) / 1000000;
 
         speedEl.textContent = mbps.toFixed(1);
-        statusTextEl.textContent = `Last updated at ${new Date().toLocaleTimeString()}`;
+        statusTextEl.textContent = `Updated ${new Date().toLocaleTimeString()} • ${(bytesLoaded / 1024).toFixed(0)} KB used`;
 
-        // Adjust road animation speed smoothly based on Mbps
         const animSpeed = Math.max(0.35, Math.min(2.2, 20 / Math.max(mbps, 2)));
         laneDashesEl.style.animationDuration = `${animSpeed.toFixed(2)}s`;
-      } catch {
-        statusTextEl.textContent = 'Connection interrupted. Retrying...';
-      } finally {
-        testing = false;
+      } else {
+        statusTextEl.textContent = 'Slow/No signal. Retrying...';
       }
+
+      testing = false;
     }
 
     function startTracking() {
       updateNetworkInfo();
       measurePing();
-      runSpeedCheck();
+      runSpeedCheck(true);
 
       if (navigator.geolocation) {
         navigator.geolocation.watchPosition(
@@ -392,7 +423,7 @@
             const { latitude, longitude } = pos.coords;
             gpsStatusEl.textContent = `GPS: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
 
-            if (lastLat === null || Math.abs(latitude - lastLat) + Math.abs(longitude - lastLng) > 0.00008) {
+            if (lastLat === null || Math.abs(latitude - lastLat) + Math.abs(longitude - lastLng) > 0.0001) {
               if (lastLat !== null) {
                 moves += 1;
                 moveCountEl.textContent = moves;
@@ -400,7 +431,7 @@
               lastLat = latitude;
               lastLng = longitude;
               measurePing();
-              runSpeedCheck();
+              runSpeedCheck(false);
             }
           },
           () => {
@@ -412,11 +443,11 @@
         gpsStatusEl.textContent = 'GPS not supported';
       }
 
-      // Gentle ping refresh every 5s
+      // Ping dar 3 second la update (almost zero data)
       setInterval(() => {
         updateNetworkInfo();
         measurePing();
-      }, 5000);
+      }, 3000);
     }
 
     window.addEventListener('load', startTracking);
